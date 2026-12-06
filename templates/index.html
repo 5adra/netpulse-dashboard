@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetPulse Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="brand">
+                <h1><span class="pulse-dot"></span> <span data-i18n="appTitle">داشبورد پایش سرعت و پایداری شبکه (NetPulse)</span></h1>
+                <p data-i18n="appSubtitle">رصد لحظه‌ای پینگ مودم، DNS، نوسان (Jitter) و سرعت دانلود/آپلود اینترنت</p>
+            </div>
+            <div class="toolbar">
+                <div class="control-group">
+                    <input type="checkbox" id="autoToggle" checked>
+                    <label for="autoToggle" data-i18n="autoMonitor">پایش خودکار</label>
+                    <select id="intervalSelect">
+                        <option value="5" data-i18n="sec5">هر ۵ ثانیه</option>
+                        <option value="10" selected data-i18n="sec10">هر ۱۰ ثانیه</option>
+                        <option value="30" data-i18n="sec30">هر ۳۰ ثانیه</option>
+                        <option value="60" data-i18n="sec60">هر ۱ دقیقه</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" id="probeBtn" data-i18n="probeNow">تست پینگ فوری</button>
+                <button class="btn btn-success" id="speedtestBtn" data-i18n="runSpeedtest">اجرای تست سرعت</button>
+                <a class="btn" href="/api/export/csv" data-i18n="exportCsv">خروجی CSV</a>
+                <a class="btn" href="/api/export/json" data-i18n="exportJson">خروجی JSON</a>
+                <button class="btn btn-danger" id="clearBtn" data-i18n="clearLogs">پاک کردن تاریخچه</button>
+                <button class="btn btn-lang" id="langBtn">🌐 English</button>
+            </div>
+        </header>
+
+        <div id="statusBanner" class="status-banner"></div>
+
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title" data-i18n="cardGateway">مودم / روتر (Gateway)</span>
+                    <span class="badge" id="gwBadge">--</span>
+                </div>
+                <div class="kpi-main" id="gwLatency">-- ms</div>
+                <div class="kpi-sub" id="gwSub">IP: -- | Jitter: -- ms</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title" data-i18n="cardCloudflare">سرور کلودفلر (1.1.1.1)</span>
+                    <span class="badge" id="cfBadge">--</span>
+                </div>
+                <div class="kpi-main" id="cfLatency">-- ms</div>
+                <div class="kpi-sub" id="cfSub">Jitter: -- ms | Loss: --%</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title" data-i18n="cardGoogle">سرور گوگل (8.8.8.8)</span>
+                    <span class="badge" id="ggBadge">--</span>
+                </div>
+                <div class="kpi-main" id="ggLatency">-- ms</div>
+                <div class="kpi-sub" id="ggSub">Jitter: -- ms | Loss: --%</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title" data-i18n="cardSpeed">آخرین تست سرعت اینترنت</span>
+                    <span class="badge" id="speedPingBadge">-- ms</span>
+                </div>
+                <div class="kpi-main" id="speedMain">-- / -- Mbps</div>
+                <div class="kpi-sub" id="speedSub" data-i18n="noSpeedData">هنوز تست سرعتی ثبت نشده است</div>
+            </div>
+        </section>
+
+        <section class="charts-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 data-i18n="latencyChartTitle">نمودار زنده تاخیر اتصال (Ping Latency - ms)</h2>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="latencyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 data-i18n="speedChartTitle">تاریخچه سرعت دانلود و آپلود (Mbps)</h2>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="speedChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2 data-i18n="speedTableTitle">گزارش تست‌های سرعت انجام‌شده</h2>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="colTime">زمان ثبت</th>
+                            <th data-i18n="colDownload">دانلود (Download)</th>
+                            <th data-i18n="colUpload">آپلود (Upload)</th>
+                            <th data-i18n="colPing">پینگ (Ping)</th>
+                            <th data-i18n="colServer">سرور تست</th>
+                            <th data-i18n="colIsp">سرویس‌دهنده (ISP)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="speedTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
